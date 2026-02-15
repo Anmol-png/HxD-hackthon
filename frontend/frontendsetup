@@ -1,0 +1,69 @@
+#!/bin/bash
+
+# Frontend Setup Script
+
+echo "============================================================"
+echo "Multi-Agent Narrative System - Frontend Setup"
+echo "============================================================"
+echo ""
+
+# Check if we're in the right directory
+if [ ! -f "package.json" ]; then
+    echo "⚠ Error: package.json not found"
+    echo "Please run this script from the frontend directory"
+    exit 1
+fi
+
+# Check if Node.js is installed
+if ! command -v node &> /dev/null; then
+    echo "❌ Node.js is not installed"
+    echo "Please install Node.js from: https://nodejs.org/"
+    exit 1
+fi
+
+echo "✓ Node.js version: $(node --version)"
+echo "✓ npm version: $(npm --version)"
+echo ""
+
+# Install dependencies
+echo "Installing dependencies..."
+npm install
+
+if [ $? -eq 0 ]; then
+    echo ""
+    echo "✓ Dependencies installed successfully!"
+else
+    echo ""
+    echo "❌ Failed to install dependencies"
+    exit 1
+fi
+
+# Check if public directory exists
+if [ ! -d "public" ]; then
+    echo ""
+    echo "Creating public directory..."
+    mkdir public
+fi
+
+# Check backend is running
+echo ""
+echo "Checking if backend is running..."
+if curl -s http://localhost:5000/health > /dev/null 2>&1; then
+    echo "✓ Backend API is running on port 5000"
+else
+    echo "⚠ Backend API is not running"
+    echo "  Start it with: cd ../backend && python main.py"
+fi
+
+echo ""
+echo "============================================================"
+echo "Setup complete! ✓"
+echo "============================================================"
+echo ""
+echo "To start the frontend server:"
+echo "  npm start"
+echo ""
+echo "Then open your browser to:"
+echo "  http://localhost:3000"
+echo ""
+echo "============================================================"

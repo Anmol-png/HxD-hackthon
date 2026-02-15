@@ -1,0 +1,6 @@
+Story: The Last Light of Eldoria
+Total frames: 28
+Frames saved in: videos
+
+To create video, install moviepy:
+pip install moviepy

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent Narrative System - Cinematic</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Avatar selection in modal */
+        .avatar-grid-modal {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .avatar-option-modal {
+            cursor: pointer;
+            border: 3px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+        
+        .avatar-option-modal:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .avatar-option-modal.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+        
+        .avatar-option-modal img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-bottom: 5px;
+        }
+        
+        .avatar-option-modal span {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .avatar-option-modal.selected span {
+            color: #667eea;
+        }
+        
+        /* Global avatar style grid */
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .avatar-option {
+            text-align: center;
+            cursor: pointer;
+            padding: 15px 10px;
+            background: #f9f9f9;
+            border: 3px solid transparent;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .avatar-option:hover {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .avatar-option.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+
+        .avatar-image-preview {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-option span {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .avatar-option.active span {
+            color: #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .avatar-grid-modal {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .avatar-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🎭 Multi-Agent Narrative System</h1>
+            <p class="subtitle">Create Stories, Watch Them Come to Life</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="setup">📝 Create Story</button>
+            <button class="tab-btn" data-tab="generating" disabled>⏳ Generating...</button>
+            <button class="tab-btn" data-tab="watch" disabled>🎬 Watch Story</button>
+            <button class="tab-btn" data-tab="results" disabled>📊 Results</button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            
+            <!-- SETUP TAB -->
+            <div id="setup-tab" class="tab-pane active">
+                <div class="setup-grid">
+                    <!-- Story Configuration -->
+                    <div class="card full-width">
+                        <h2>📖 Story Configuration</h2>
+                        
+                        <div class="story-mode-selector">
+                            <button class="mode-btn active" data-mode="template">
+                                <i class="fas fa-book"></i> Use Template
+                            </button>
+                            <button class="mode-btn" data-mode="custom">
+                                <i class="fas fa-pen"></i> Write Custom Story
+                            </button>
+                        </div>
+
+                        <!-- Template Selection -->
+                        <div id="template-mode" class="mode-content">
+                            <label>Select a Story Template:</label>
+                            <select id="template-selector" class="input-field">
+                                <option value="">-- Choose a Template --</option>
+                            </select>
+                            <div id="template-preview" class="template-preview"></div>
+                        </div>
+
+                        <!-- Custom Story Editor -->
+                        <div id="custom-mode" class="mode-content" style="display: none;">
+                            <div class="form-group">
+                                <label>Story Title:</label>
+                                <input type="text" id="custom-title" class="input-field" placeholder="Enter story title">
+                            </div>
+                            <div class="form-group">
+                                <label>Story Description:</label>
+                                <textarea id="custom-description" class="input-field" rows="4" placeholder="Describe the opening scene..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Setting:</label>
+                                <input type="text" id="custom-setting" class="input-field" placeholder="Where does this take place?">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Character Editor -->
+                    <div class="card full-width">
+                        <h2>👥 Characters</h2>
+                        <div id="characters-editor"></div>
+                        <button id="add-character-btn" class="btn-secondary">
+                            <i class="fas fa-plus"></i> Add Character
+                        </button>
+                    </div>
+
+                    <!-- Avatar Style Selection -->
+                    <div class="card full-width">
+                        <h2>🎭 Avatar Style</h2>
+                        <p style="color: #666; margin-bottom: 20px;">Choose the avatar style for your animated story</p>
+                        
+                        <div class="avatar-grid">
+                            <div class="avatar-option" data-avatar="boy">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=boy&backgroundColor=b6e3f4" alt="Boy">
+                                </div>
+                                <span>Boy</span>
+                            </div>
+                            <div class="avatar-option" data-avatar="girl">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=girl&backgroundColor=ffdfbf" alt="Girl">
+                                </div>
+                                <span>Girl</span>
+                            </div>
+                            <div class="avatar-option" data-avatar="man">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=man&backgroundColor=c0aede" alt="Man">
+                                </div>
+                                <span>Man</span>
+                            </div>
+                            <div class="avatar-option" data-avatar="woman">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=woman&backgroundColor=ffd5dc" alt="Woman">
+                                </div>
+                                <span>Woman</span>
+                            </div>
+                            <div class="avatar-option" data-avatar="oldlady">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=elderly&backgroundColor=d1d4f9" alt="Old Lady">
+                                </div>
+                                <span>Old Lady</span>
+                            </div>
+                            <div class="avatar-option" data-avatar="king">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=king&backgroundColor=ffd700" alt="King">
+                                </div>
+                                <span>King</span>
+                            </div>
+                            <div class="avatar-option active" data-avatar="queen">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=queen&backgroundColor=ffb6c1" alt="Queen">
+                                </div>
+                                <span>Queen</span>
+                            </div>
+                            <div class="avatar-option" data-avatar="thief">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=thief&backgroundColor=696969" alt="Thief">
+                                </div>
+                                <span>Thief</span>
+                            </div>
+                            <div class="avatar-option" data-avatar="peasant">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=peasant&backgroundColor=deb887" alt="Peasant">
+                                </div>
+                                <span>Peasant</span>
+                            </div>
+                            <div class="avatar-option" data-avatar="warrior">
+                                <div class="avatar-image-preview">
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=warrior&backgroundColor=dc143c" alt="Warrior">
+                                </div>
+                                <span>Warrior</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Background Selection -->
+                    <div class="card full-width">
+                        <h2>🎨 Scene Background</h2>
+                        <p style="color: #666; margin-bottom: 20px;">Choose the world setting for your story</p>
+                        
+                        <div class="background-grid">
+                            <div class="background-option" data-background="room">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=400&h=250&fit=crop" alt="Room">
+                                </div>
+                                <span>Room</span>
+                            </div>
+                            <div class="background-option active" data-background="palace">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1582719471137-c3967ca20f58?w=400&h=250&fit=crop" alt="Palace">
+                                </div>
+                                <span>Palace</span>
+                            </div>
+                            <div class="background-option" data-background="garden">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=400&h=250&fit=crop" alt="Garden">
+                                </div>
+                                <span>Garden</span>
+                            </div>
+                            <div class="background-option" data-background="forest">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1511497584788-876760111969?w=400&h=250&fit=crop" alt="Forest">
+                                </div>
+                                <span>Forest</span>
+                            </div>
+                            <div class="background-option" data-background="castle">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1595265677860-9b2ca1855062?w=400&h=250&fit=crop" alt="Castle">
+                                </div>
+                                <span>Castle</span>
+                            </div>
+                            <div class="background-option" data-background="village">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&h=250&fit=crop" alt="Village">
+                                </div>
+                                <span>Village</span>
+                            </div>
+                            <div class="background-option" data-background="market">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&h=250&fit=crop" alt="Market">
+                                </div>
+                                <span>Market</span>
+                            </div>
+                            <div class="background-option" data-background="desert">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=400&h=250&fit=crop" alt="Desert">
+                                </div>
+                                <span>Desert</span>
+                            </div>
+                            <div class="background-option" data-background="battlefield">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&h=250&fit=crop" alt="Battlefield">
+                                </div>
+                                <span>Battlefield</span>
+                            </div>
+                            <div class="background-option" data-background="mountain">
+                                <div class="background-image-preview">
+                                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=250&fit=crop" alt="Mountain">
+                                </div>
+                                <span>Mountain</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings -->
+                    <div class="card">
+                        <h2>⚙️ Settings</h2>
+                        <div class="form-group">
+                            <label>Max Turns: <span id="turns-value">25</span></label>
+                            <input type="range" id="max-turns" min="10" max="50" value="25" class="slider">
+                        </div>
+                        <div class="form-group">
+                            <label>Creativity: <span id="temp-value">0.7</span></label>
+                            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7" class="slider">
+                        </div>
+                        <div class="form-group">
+                            <label>Min Actions: <span id="actions-value">5</span></label>
+                            <input type="range" id="min-actions" min="3" max="15" value="5" class="slider">
+                        </div>
+                    </div>
+
+                    <!-- Start Button -->
+                    <div class="card">
+                        <button id="start-simulation-btn" class="btn-primary btn-large">
+                            <i class="fas fa-magic"></i> Generate Story
+                        </button>
+                        <p class="help-text">Story will generate in 10-20 minutes, then you can watch it!</p>
+                        
+                        <hr style="margin: 20px 0; border: none; border-top: 2px solid #e0e0e0;">
+                        
+                        <button onclick="loadTestStory()" class="btn-secondary btn-large" style="background: linear-gradient(135deg, #ff9800, #ff5722); color: white; border: none;">
+                            <i class="fas fa-bolt"></i> Load Test Story (Instant - For Testing Only)
+                        </button>
+                        <p class="help-text" style="color: #ff5722;">⚡ Skip backend - loads hardcoded 12-turn story instantly</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GENERATING TAB -->
+            <div id="generating-tab" class="tab-pane">
+                <div class="generating-container">
+                    <div class="card generating-card">
+                        <div class="generating-animation">
+                            <i class="fas fa-magic fa-5x"></i>
+                            <h2>Creating Your Story...</h2>
+                            <p>AI agents are interacting and making decisions</p>
+                        </div>
+                        
+                        <div class="progress-container">
+                            <div class="progress-bar">
+                                <div id="gen-progress-fill" class="progress-fill"></div>
+                            </div>
+                            <div class="progress-stats">
+                                <span>Turn: <strong id="gen-current-turn">0</strong>/<strong id="gen-max-turn">25</strong></span>
+                                <span>Actions: <strong id="gen-action-count">0</strong></span>
+                                <span>Status: <strong id="gen-status">Processing...</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="generating-details">
+                            <h3>What's Happening:</h3>
+                            <ul>
+                                <li><i class="fas fa-brain"></i> Characters are reasoning about the situation</li>
+                                <li><i class="fas fa-comments"></i> Generating authentic dialogue</li>
+                                <li><i class="fas fa-bolt"></i> Performing actions that change the story</li>
+                                <li><i class="fas fa-book-open"></i> Building a complete narrative</li>
+                            </ul>
+                        </div>
+
+                        <button id="cancel-generation-btn" class="btn-secondary" style="margin-top: 20px;">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WATCH STORY TAB -->
+            <div id="watch-tab" class="tab-pane">
+                <div class="watch-grid">
+                    <!-- Video Player Controls -->
+                    <div class="card full-width">
+                        <h2>🎬 Story Player</h2>
+                        <div class="video-controls">
+                            <button id="play-btn" class="control-btn control-btn-primary">
+                                <i class="fas fa-play"></i> Play
+                            </button>
+                            <button id="pause-btn" class="control-btn" style="display: none;">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                            <button id="restart-btn" class="control-btn">
+                                <i class="fas fa-redo"></i> Restart
+                            </button>
+                            <button id="mute-btn" class="control-btn">
+                                <i class="fas fa-volume-up"></i> Mute
+                            </button>
+                            
+                            <div class="speed-control">
+                                <label>Speed:</label>
+                                <select id="speed-selector" class="speed-select">
+                                    <option value="2000">0.5x (Slow)</option>
+                                    <option value="1000" selected>1x (Normal)</option>
+                                    <option value="500">2x (Fast)</option>
+                                    <option value="200">5x (Very Fast)</option>
+                                </select>
+                            </div>
+
+                            <div class="timeline-info">
+                                <span>Event: <strong id="current-event">0</strong>/<strong id="total-events">0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Character Stage -->
+                    <div class="card full-width">
+                        <h2>🎭 Story Stage</h2>
+                        <div id="player-stage" class="character-stage" style="background-image: url(''); background-size: cover; background-position: center;">
+                            <div class="stage-placeholder">
+                                <i class="fas fa-film fa-3x"></i>
+                                <p>Press Play to start the story</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story Display -->
+                    <div class="card narrative-container">
+                        <h2>📜 Narrative</h2>
+                        <div id="player-narrative" class="narrative-scroll">
+                            <div class="waiting-message">
+                                <i class="fas fa-play-circle fa-3x"></i>
+                                <p>Ready to watch! Press Play above.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESULTS TAB -->
+            <div id="results-tab" class="tab-pane">
+                <div class="results-grid">
+                    <div class="card">
+                        <h2>📈 Final Statistics</h2>
+                        <div id="final-stats" class="stats-grid">
+                            <div class="stat-card">
+                                <i class="fas fa-list-ol"></i>
+                                <h3 id="final-turns">0</h3>
+                                <p>Total Turns</p>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-bolt"></i>
+                                <h3 id="final-actions">0</h3>
+                                <p>Actions Taken</p>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-clock"></i>
+                                <h3 id="final-time">0s</h3>
+                                <p>Generation Time</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card full-width">
+                        <h2>📖 Complete Story</h2>
+                        <div id="complete-story" class="complete-story-view"></div>
+                    </div>
+
+                    <div class="card full-width">
+                        <h2>💾 Download & Share</h2>
+                        <div class="download-section">
+                            <button id="download-story" class="btn-download">
+                                <i class="fas fa-download"></i> Download Story JSON
+                            </button>
+                            <button id="download-text" class="btn-download">
+                                <i class="fas fa-file-alt"></i> Download as Text
+                            </button>
+                            
+                            <button id="watch-animated-btn" class="btn-download" style="background: linear-gradient(135deg, #FF4081, #F50057); display: none;">
+                                <i class="fas fa-film"></i> Watch Animated Story
+                            </button>
+                            
+                            <button id="watch-again-btn" class="btn-secondary">
+                                <i class="fas fa-film"></i> Watch Again
+                            </button>
+                            <button id="reset-btn" class="btn-secondary">
+                                <i class="fas fa-plus"></i> Create New Story
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Character Modal -->
+    <div id="character-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2>✏️ Edit Character</h2>
+            <form id="character-form">
+                <div class="form-group">
+                    <label>Character Name:</label>
+                    <input type="text" id="char-name" class="input-field" required>
+                </div>
+                <div class="form-group">
+                    <label>Persona/Personality:</label>
+                    <textarea id="char-persona" class="input-field" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Goals (one per line):</label>
+                    <textarea id="char-goals" class="input-field" rows="2" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Inventory Items (comma separated):</label>
+                    <input type="text" id="char-inventory" class="input-field">
+                </div>
+                
+                <!-- Avatar Selection in Modal -->
+                <div class="form-group">
+                    <label>Select Avatar:</label>
+                    <div class="avatar-grid-modal">
+                        <div class="avatar-option-modal" data-avatar="boy">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=boy&backgroundColor=b6e3f4" alt="Boy">
+                            <span>Boy</span>
+                        </div>
+                        <div class="avatar-option-modal" data-avatar="girl">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=girl&backgroundColor=ffdfbf" alt="Girl">
+                            <span>Girl</span>
+                        </div>
+                        <div class="avatar-option-modal" data-avatar="man">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=man&backgroundColor=c0aede" alt="Man">
+                            <span>Man</span>
+                        </div>
+                        <div class="avatar-option-modal" data-avatar="woman">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=woman&backgroundColor=ffd5dc" alt="Woman">
+                            <span>Woman</span>
+                        </div>
+                        <div class="avatar-option-modal" data-avatar="oldlady">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=elderly&backgroundColor=d1d4f9" alt="Old Lady">
+                            <span>Old Lady</span>
+                        </div>
+                        <div class="avatar-option-modal" data-avatar="king">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=king&backgroundColor=ffd700" alt="King">
+                            <span>King</span>
+                        </div>
+                        <div class="avatar-option-modal" data-avatar="queen">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=queen&backgroundColor=ffb6c1" alt="Queen">
+                            <span>Queen</span>
+                        </div>
+                        <div class="avatar-option-modal" data-avatar="thief">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=thief&backgroundColor=696969" alt="Thief">
+                            <span>Thief</span>
+                        </div>
+                        <div class="avatar-option-modal" data-avatar="peasant">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=peasant&backgroundColor=deb887" alt="Peasant">
+                            <span>Peasant</span>
+                        </div>
+                        <div class="avatar-option-modal" data-avatar="warrior">
+                            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=warrior&backgroundColor=dc143c" alt="Warrior">
+                            <span>Warrior</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Avatar Color:</label>
+                    <input type="color" id="char-color" value="#667eea">
+                </div>
+                <button type="submit" class="btn-primary">Save Character</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

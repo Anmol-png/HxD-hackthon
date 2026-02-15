@@ -1,0 +1,338 @@
+# Multi-Agent Narrative System - Backend
+
+A sophisticated multi-agent narrative generation system where autonomous AI characters interact, make decisions, and drive story progression.
+
+## 🎯 Features
+
+- **Dynamic Story Seeds**: Easily customize stories via `config.json`
+- **Scalable Characters**: Add any number of characters with unique personas
+- **Memory System**: Each character tracks dialogue, inventory, relationships, and knowledge
+- **Action System**: 10 predefined actions (SEARCH, TRADE, MOVE, GRAB, BETRAY, etc.)
+- **Reasoning Layer**: Characters decide whether to TALK or ACT based on goals
+- **Turn Management**: Intelligent Director orchestrates 25-turn narratives
+- **JSON Outputs**: Generates `story_output.json` and `prompts_log.json`
+
+## 📋 Requirements
+
+- Python 3.8+
+- Ollama with llama2:7b-chat model
+- 8-12GB RAM (CPU-only compatible)
+
+## 🚀 Quick Start
+
+### 1. Install Dependencies
+
+```bash
+# Activate your virtual environment
+source venv/bin/activate  # Linux/Mac
+# OR
+venv\Scripts\activate  # Windows
+
+# Install Python packages
+pip install -r requirements.txt
+```
+
+### 2. Ensure Ollama is Running
+
+```bash
+# Start Ollama service
+ollama serve
+
+# In another terminal, verify llama2 model is available
+ollama list
+# If not downloaded:
+ollama pull llama2:7b-chat
+```
+
+### 3. Configure Your Story
+
+Edit `config.json` to customize:
+- Story seed (title, description, setting)
+- Characters (add/remove/modify characters)
+- Simulation settings (turns, temperature, etc.)
+
+Example custom story:
+```json
+{
+  "story_seed": {
+    "title": "The Starship Crisis",
+    "description": "Three astronauts discover their AI has malfunctioned...",
+    "setting": "Deep space starship, year 2157"
+  },
+  "characters": [
+    {
+      "name": "Captain Sarah",
+      "persona": "Experienced leader, values crew safety above all",
+      "goals": ["Fix the AI", "Keep crew calm"],
+      "inventory": ["command codes", "emergency beacon"],
+      "traits": ["decisive", "protective", "technical"]
+    }
+    // Add more characters...
+  ]
+}
+```
+
+### 4. Run the API Server
+
+```bash
+python main.py
+```
+
+Server starts on `http://localhost:5000`
+
+### 5. Start a Simulation
+
+**Using cURL:**
+```bash
+curl -X POST http://localhost:5000/start \
+  -H "Content-Type: application/json"
+```
+
+**With custom config override:**
+```bash
+curl -X POST http://localhost:5000/start \
+  -H "Content-Type: application/json" \
+  -d '{
+    "config_override": {
+      "story_seed": {
+        "title": "Custom Story",
+        "description": "Your description here",
+        "setting": "Your setting"
+      },
+      "characters": [...]
+    }
+  }'
+```
+
+## 📡 API Endpoints
+
+### `GET /health`
+Health check endpoint
+```json
+{
+  "status": "healthy",
+  "service": "Multi-Agent Narrative API",
+  "timestamp": "2025-02-14T10:30:00"
+}
+```
+
+### `GET /config`
+Get current configuration
+```json
+{
+  "success": true,
+  "config": {
+    "story_seed": {...},
+    "characters": [...],
+    "simulation_settings": {...}
+  }
+}
+```
+
+### `POST /start`
+Run narrative simulation
+
+**Request** (optional):
+```json
+{
+  "config_override": {
+    "story_seed": {...},
+    "characters": [...]
+  }
+}
+```
+
+**Response**:
+```json
+{
+  "success": true,
+  "story_output": {
+    "metadata": {...},
+    "events": [...],
+    "conclusion": {...}
+  },
+  "execution_time": 245.67,
+  "statistics": {
+    "total_turns": 25,
+    "total_actions": 7,
+    "characters": 3
+  }
+}
+```
+
+### `POST /validate-config`
+Validate configuration without running simulation
+
+**Request**:
+```json
+{
+  "story_seed": {...},
+  "characters": [...]
+}
+```
+
+**Response**:
+```json
+{
+  "valid": true,
+  "message": "Configuration is valid"
+}
+```
+
+## 📁 Output Files
+
+After running a simulation, two JSON files are generated:
+
+### `story_output.json`
+Complete narrative trace with:
+- Metadata (title, turns, actions count)
+- Events (all dialogue and actions chronologically)
+- Final character states (inventory, location, status)
+- Conclusion (reason story ended)
+
+### `prompts_log.json`
+Debug/audit log containing:
+- Every prompt sent to LLM
+- Every response received
+- Timestamps and agent names
+- Useful for debugging and evaluation
+
+## 🎭 Character Memory System
+
+Each character maintains:
+- **Dialogue History**: Last 10 exchanges
+- **Knowledge**: Facts learned during story
+- **Relationships**: Perceptions of other characters
+- **Emotional State**: Current mood
+- **Plans**: Intentions and strategies
+
+## ⚡ Available Actions
+
+Characters can perform these predefined actions:
+
+1. **SEARCH** - Search object/area for items
+2. **TRADE** - Offer item to another character
+3. **MOVE** - Change location
+4. **USE_ITEM** - Use inventory item
+5. **GRAB** - Take object forcefully
+6. **UNLOCK** - Open/unlock something
+7. **BETRAY** - Hostile action against character
+8. **FLEE** - Escape the scene
+9. **EXAMINE** - Inspect closely
+10. **WAIT** - Observe situation
+
+## 🛠️ Customization Guide
+
+### Adding New Characters
+
+Edit `config.json`:
+```json
+{
+  "name": "NewCharacter",
+  "persona": "Detailed personality description",
+  "goals": ["Goal 1", "Goal 2"],
+  "inventory": ["item1", "item2"],
+  "traits": ["trait1", "trait2"]
+}
+```
+
+### Changing Story Seed
+
+```json
+{
+  "story_seed": {
+    "title": "Your Story Title",
+    "description": "Opening description that sets the scene",
+    "setting": "Physical location and context"
+  }
+}
+```
+
+### Adjusting Simulation Settings
+
+```json
+{
+  "simulation_settings": {
+    "max_turns": 25,           // Maximum dialogue turns
+    "temperature": 0.7,        // LLM creativity (0.0-1.0)
+    "min_actions_required": 5, // Minimum actions needed
+    "model_name": "llama2:7b-chat"
+  }
+}
+```
+
+## 🐛 Troubleshooting
+
+### "Cannot connect to Ollama"
+```bash
+# Start Ollama service
+ollama serve
+
+# Verify model is available
+ollama list
+```
+
+### "Model not found"
+```bash
+# Download llama2
+ollama pull llama2:7b-chat
+```
+
+### Slow Response Times
+- Normal on CPU (30-60 sec per turn)
+- Consider using smaller model: `ollama pull phi3:mini`
+- Update config: `"model_name": "phi3:mini"`
+
+### Not Enough Actions
+- Increase `temperature` (more creative/risky decisions)
+- Adjust character goals to be more action-oriented
+- Check `min_actions_required` setting
+
+## 📊 Performance
+
+**Expected on CPU (8-12GB RAM):**
+- Turn time: 30-60 seconds
+- Full simulation (25 turns): 10-20 minutes
+- Memory usage: 3-5GB
+
+## 🏗️ Architecture
+
+```
+backend/
+├── main.py           → Flask API server
+├── director.py       → Narrative orchestrator
+├── character.py      → Character agent with memory
+├── story_state.py    → Global state management
+├── config.json       → Configuration file
+└── requirements.txt  → Python dependencies
+```
+
+## 📝 Development Notes
+
+- **No hardcoding**: All story elements configurable
+- **Modular design**: Easy to extend with new actions/features
+- **Logged prompts**: Full audit trail for debugging
+- **Error handling**: Graceful fallbacks for LLM failures
+
+## 🎓 Hackathon Compliance
+
+✅ Multi-agent system with autonomous characters  
+✅ Story seed defines narrative world  
+✅ Character memory tracking  
+✅ Action system with state updates  
+✅ Reasoning layer (TALK vs ACT decisions)  
+✅ 25-turn limit with min 5 actions  
+✅ JSON outputs (story + prompts log)  
+✅ Director orchestrates turn-taking  
+✅ Character consistency via personas  
+
+## 🤝 Contributing
+
+To add new features:
+1. New actions: Add to `predefined_actions` in `config.json`
+2. New character traits: Extend `Character.memory` in `character.py`
+3. New story conditions: Modify `StoryState.check_story_completion()`
+
+## 📄 License
+
+Built for Hackfest x Datathon 2026 - Generative AI Module

@@ -1,0 +1,98 @@
+{
+  "story_seed": {
+    "title": "The Vault of Shadows",
+    "description": "Three thieves have broken into an ancient vault. They discovered a cursed artifact that can only be touched by one person without dire consequences. A magical barrier is slowly closing, and they have limited time to decide who takes it.",
+    "setting": "An underground vault filled with ancient treasures and deadly traps"
+  },
+  
+  "characters": [
+    {
+      "name": "Marcus",
+      "persona": "Greedy and cunning mastermind who planned the heist. Distrusts everyone.",
+      "goals": ["Claim the artifact for himself", "Escape before the barrier closes"],
+      "inventory": ["lockpicks", "flashlight", "smoke bomb"],
+      "traits": ["manipulative", "intelligent", "paranoid"]
+    },
+    {
+      "name": "Elena",
+      "persona": "Skilled acrobat who got them past the traps. Values loyalty but questions Marcus's leadership.",
+      "goals": ["Ensure everyone survives", "Get her fair share"],
+      "inventory": ["grappling hook", "ancient map", "healing potion"],
+      "traits": ["athletic", "loyal", "skeptical"]
+    },
+    {
+      "name": "Viktor",
+      "persona": "Muscle of the group. Simple-minded but has a mysterious connection to ancient magic.",
+      "goals": ["Follow orders", "Protect the team"],
+      "inventory": ["crowbar", "rope", "mysterious amulet"],
+      "traits": ["strong", "obedient", "magically-sensitive"]
+    }
+  ],
+
+  "simulation_settings": {
+    "max_turns": 25,
+    "max_context_length": 4096,
+    "max_tokens_per_prompt": 200,
+    "temperature": 0.7,
+    "model_name": "llama2:7b-chat",
+    "min_actions_required": 5
+  },
+
+  "predefined_actions": [
+    {
+      "name": "SEARCH",
+      "description": "Search an object or area for items/clues",
+      "parameters": ["target"]
+    },
+    {
+      "name": "TRADE",
+      "description": "Offer an item to another character",
+      "parameters": ["item", "recipient"]
+    },
+    {
+      "name": "MOVE",
+      "description": "Move to a different location in the scene",
+      "parameters": ["location"]
+    },
+    {
+      "name": "USE_ITEM",
+      "description": "Use an item from inventory",
+      "parameters": ["item", "target"]
+    },
+    {
+      "name": "GRAB",
+      "description": "Take an object forcefully",
+      "parameters": ["object"]
+    },
+    {
+      "name": "UNLOCK",
+      "description": "Unlock or open something",
+      "parameters": ["target"]
+    },
+    {
+      "name": "BETRAY",
+      "description": "Take hostile action against another character",
+      "parameters": ["target", "method"]
+    },
+    {
+      "name": "FLEE",
+      "description": "Attempt to escape the scene",
+      "parameters": ["direction"]
+    },
+    {
+      "name": "EXAMINE",
+      "description": "Closely inspect something",
+      "parameters": ["target"]
+    },
+    {
+      "name": "WAIT",
+      "description": "Do nothing and observe",
+      "parameters": []
+    }
+  ],
+
+  "output_files": {
+    "story_output": "story_output.json",
+    "prompts_log": "prompts_log.json"
+  }
+}

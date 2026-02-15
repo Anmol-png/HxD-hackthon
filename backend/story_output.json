@@ -1,0 +1,153 @@
+{
+  "metadata": {
+    "title": "The Last Signal from Mars",
+    "description": "In the year 2094, Earth receives a mysterious signal from a long-abandoned Mars colony. A young communication engineer discovers that someone\u2014or something\u2014is still alive on the red planet. She must decide whether to reveal the truth or protect humanity from what might be waiting beyond.",
+    "total_turns": 10,
+    "total_actions": 5
+  },
+  "events": [
+    {
+      "turn": 0,
+      "type": "narration",
+      "speaker": null,
+      "content": "In the year 2094, Earth receives a mysterious signal from a long-abandoned Mars colony. A young communication engineer discovers that someone\u2014or something\u2014is still alive on the red planet. She must decide whether to reveal the truth or protect humanity from what might be waiting beyond.",
+      "timestamp": "2026-02-15T10:15:24.997582"
+    },
+    {
+      "turn": 1,
+      "type": "dialogue",
+      "speaker": "Elias Ward",
+      "content": "\"We need to keep the Mars signal classified until we verify its authenticity. If it's real, and it's from Ares-7, then we could be dealing with a catastrophic event. I can't let that happen without proper preparation and authorization. I'll need to consult with higher-ups and get permission to launch an investigation.\"",
+      "timestamp": "2026-02-15T10:16:36.476560"
+    },
+    {
+      "turn": 2,
+      "type": "action",
+      "speaker": "Ava Rahman",
+      "content": "Ava Rahman searches Mars mission logs and finds nothing of immediate value.",
+      "timestamp": "2026-02-15T10:18:29.760222",
+      "action_details": {
+        "action": "SEARCH",
+        "parameters": {
+          "target": "Mars mission logs"
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "type": "action",
+      "speaker": "Ava Rahman",
+      "content": "Ava Rahman searches Mars mission logs and finds nothing of immediate value.",
+      "timestamp": "2026-02-15T10:20:06.241179",
+      "action_details": {
+        "action": "SEARCH",
+        "parameters": {
+          "target": "Mars mission logs"
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "type": "dialogue",
+      "speaker": "Ava Rahman",
+      "content": "\"I've gone through the Mars mission logs and found nothing out of the ordinary so far. It's almost as if the signal was never received or recorded. I can't shake off the feeling that there's something more to this, something we're not seeing. I'll keep investigating, but I need to be careful. If Elias is right and this is a catastrophic event, then we could be putting ourselves in danger by poking around without proper authorization.\"",
+      "timestamp": "2026-02-15T10:21:40.777474"
+    },
+    {
+      "turn": 5,
+      "type": "action",
+      "speaker": "Elias Ward",
+      "content": "Elias Ward searches classified Ares-7 evacuation file and finds nothing of immediate value.",
+      "timestamp": "2026-02-15T10:23:58.148726",
+      "action_details": {
+        "action": "SEARCH",
+        "parameters": {
+          "target": "classified Ares-7 evacuation file"
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "type": "dialogue",
+      "speaker": "Elias Ward",
+      "content": "\"Ava, I appreciate your diligence in searching the logs, but we can't afford to be too careful here. If there's truly a catastrophic event unfolding on Mars, then we need to act quickly and decisively. We can't let our curiosity get the best of us when lives are at stake. Let's keep investigating, but with a sense of urgency.\"",
+      "timestamp": "2026-02-15T10:25:42.756714"
+    },
+    {
+      "turn": 7,
+      "type": "action",
+      "speaker": "Elias Ward",
+      "content": "Elias Ward searches classified Ares-7 evacuation file and finds nothing of immediate value.",
+      "timestamp": "2026-02-15T10:28:14.155417",
+      "action_details": {
+        "action": "SEARCH",
+        "parameters": {
+          "target": "classified Ares-7 evacuation file"
+        }
+      }
+    },
+    {
+      "turn": 8,
+      "type": "action",
+      "speaker": "Ava Rahman",
+      "content": "Ava Rahman searches classified Ares-7 evacuation file and finds nothing of immediate value.",
+      "timestamp": "2026-02-15T10:30:53.346078",
+      "action_details": {
+        "action": "SEARCH",
+        "parameters": {
+          "target": "classified Ares-7 evacuation file"
+        }
+      }
+    },
+    {
+      "turn": 9,
+      "type": "dialogue",
+      "speaker": "Elias Ward",
+      "content": "\"Ava, I appreciate your diligence, but we're running out of time. We need to prioritize our efforts and focus on finding concrete evidence of the catastrophic event on Mars. Continuing to search through classified files isn't going to help us in this situation.\"",
+      "timestamp": "2026-02-15T10:32:54.413058"
+    },
+    {
+      "turn": 10,
+      "type": "dialogue",
+      "speaker": "Elias Ward",
+      "content": "\"Ava, I understand your determination to uncover the truth behind the Ares-7 mission, but we need to be realistic about our chances of success. We've been searching through classified files for hours and haven't found anything concrete. It's time to reassess our strategy and focus on finding evidence that can help us save Earth from this potential disaster.\"",
+      "timestamp": "2026-02-15T10:34:37.847260"
+    }
+  ],
+  "final_character_states": {
+    "Ava Rahman": {
+      "name": "Ava Rahman",
+      "location": "A futuristic Earth space agency control center and the abandoned Mars Colony \u201cAres-7\u201d in the year 2094.",
+      "inventory": [
+        "Quantum signal decoder",
+        "encrypted Mars mission logs",
+        "holographic tablet",
+        "oxygen survival mask",
+        "emergency flare device"
+      ],
+      "status": "active",
+      "goals_achieved": [],
+      "relationships": {},
+      "last_action": null
+    },
+    "Elias Ward": {
+      "name": "Elias Ward",
+      "location": "A futuristic Earth space agency control center and the abandoned Mars Colony \u201cAres-7\u201d in the year 2094.",
+      "inventory": [
+        "Plasma sidearm",
+        "secure government clearance badge",
+        "encrypted communicator",
+        "tactical wrist AI assistant",
+        "classified Ares-7 evacuation file"
+      ],
+      "status": "active",
+      "goals_achieved": [],
+      "relationships": {},
+      "last_action": null
+    }
+  },
+  "conclusion": {
+    "reason": null,
+    "concluded": false
+  }
+}
